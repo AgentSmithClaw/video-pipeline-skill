@@ -1,0 +1,7 @@
+interface:
+  display_name: "Video Pipeline"
+  short_description: "Download, transcribe, sample frames, and summarize videos."
+  default_prompt: "Use $video-pipeline to transcribe and summarize this video URL."
+
+policy:
+  allow_implicit_invocation: true
