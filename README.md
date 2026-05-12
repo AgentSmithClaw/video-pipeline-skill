@@ -6,56 +6,56 @@
 [![Stack](https://img.shields.io/badge/stack-Codex%20Skill%20%2B%20yt--dlp%20%2B%20ffmpeg-0b6cff.svg)](#)
 [![Type](https://img.shields.io/badge/type-Video%20Workflow%20Skill-2ea44f.svg)](#)
 
-**Turn online video URLs into transcripts, downloaded media, sampled frames, and concise summaries through a reusable Codex Skill.**
+**把在线视频链接处理成字幕、转写文本、下载媒体、抽帧素材和可交付摘要的通用 Codex Skill。**
 
-Built for YouTube, Bilibili, Douyin, TikTok, and any source supported by `yt-dlp`, with privacy-first defaults and no hard-coded private paths or API keys.
+面向 YouTube、Bilibili、抖音、TikTok，以及任何 `yt-dlp` 支持的视频来源。默认不绑定私有路径、不内置 API Key、不提交 cookies，适合作为公开可复用的 skill 仓库。
 
 </div>
 
 ---
 
-## Project Overview
+## 项目简介
 
-`video-pipeline` is a generic Codex Skill for video understanding workflows.
+`video-pipeline` 是一个用于视频理解流程的通用 Codex Skill。
 
-It helps an agent handle the common path from a video URL to useful evidence:
+它把一个视频 URL 到可分析材料的常见链路固化下来：
 
-- identify the source platform
-- prefer existing captions or subtitles
-- fall back to Whisper transcription when captions are missing
-- download video or audio through `yt-dlp`
-- sample frames with `ffmpeg` for visual analysis
-- summarize the transcript or frame observations for the user
+- 识别视频平台
+- 优先获取已有字幕或自动字幕
+- 字幕不可用时，下载音频并使用 Whisper 转写
+- 按需通过 `yt-dlp` 下载音频或视频
+- 使用 `ffmpeg` 抽帧，给视觉分析提供素材
+- 基于转写文本或画面观察结果生成用户可读摘要
 
-The repository is designed as a portable public skill. It avoids machine-specific paths, private NAS mounts, internal endpoints, committed cookies, and API keys. Every output location is provided by CLI flags, environment variables, or a temporary working directory.
-
----
-
-## Features
-
-- **Transcript-first workflow** - use YouTube captions or `yt-dlp` subtitles before running slower audio transcription.
-- **Whisper fallback** - transcribe downloaded audio with `openai-whisper`, either through `uv` or the active Python environment.
-- **Video download helper** - save video in configurable quality presets such as `best`, `1080p`, `720p`, and `480p`.
-- **Frame sampling** - extract frames at a chosen rate for slide decks, tutorials, code walkthroughs, gameplay, product demos, and silent videos.
-- **Large-video mode** - use seek-based frame sampling for 4K, HEVC, or hard-to-decode files.
-- **Cookie-aware downloads** - pass a local cookies file with `--cookies` when a platform requires authenticated access.
-- **JSON output** - scripts emit structured JSON so Codex or other tools can consume the result.
-- **Privacy-first defaults** - no secrets, private paths, or generated media are committed.
+这个仓库按公开发布标准整理，不包含机器专属路径、私有 NAS 挂载点、内部接口、已提交 cookies 或 API Key。所有输出目录都通过 CLI 参数、环境变量或临时工作目录控制。
 
 ---
 
-## Use Cases
+## 功能特性
 
-- Summarize a YouTube lecture, podcast, interview, or news video.
-- Extract subtitles from a video without downloading the full media file.
-- Download a video or audio track for local processing.
-- Sample frames from a visual tutorial, slide presentation, UI demo, chart walkthrough, or gameplay clip.
-- Build a repeatable agent workflow for video evidence collection and analysis.
-- Package a reusable video-processing capability for another Codex workspace.
+- **字幕优先** - 先尝试 YouTube 字幕或 `yt-dlp` 字幕，再进入较慢的音频转写流程。
+- **Whisper 兜底转写** - 字幕缺失时，下载音频并用 `openai-whisper` 生成文本。
+- **视频下载入口** - 支持 `best`、`1080p`、`720p`、`480p` 等质量预设。
+- **抽帧分析素材** - 可按指定帧率提取画面，用于课件、教程、代码演示、产品 UI、图表、游戏录屏和无声视频。
+- **大视频抽帧模式** - 对 4K、HEVC 或难解码视频，可使用 seek-based 抽帧减少全量解码压力。
+- **cookies 文件支持** - 当平台需要登录态时，可通过 `--cookies` 传入本地 cookies 文件。
+- **结构化输出** - 脚本输出 JSON，方便 Codex 或其他自动化工具继续处理。
+- **脱敏发布** - 仓库不提交密钥、私有路径、下载产物或用户数据。
 
 ---
 
-## Repository Structure
+## 适用场景
+
+- 总结 YouTube 课程、访谈、播客、新闻或长视频。
+- 不下载完整视频，只提取字幕或自动字幕。
+- 下载音频或视频用于本地处理。
+- 从视觉教程、幻灯片、UI 演示、图表讲解、代码 walkthrough 或游戏片段中抽取关键帧。
+- 为 Agent 构建可重复的视频证据收集和分析流程。
+- 把视频处理能力打包成可迁移到其他 Codex 工作区的 skill。
+
+---
+
+## 目录结构
 
 ```text
 video-pipeline-skill/
@@ -70,53 +70,54 @@ video-pipeline-skill/
 
 ---
 
-## Tech Stack
+## 技术栈
 
-| Module | Technology |
+| 模块 | 技术 |
 | --- | --- |
-| Skill format | Codex Skill + Markdown |
-| Runtime | Python 3.10+ |
-| Captions | `youtube-transcript-api`, `yt-dlp` subtitles |
-| Downloads | `yt-dlp` |
-| Audio transcription | `openai-whisper` |
-| Frame extraction | `ffmpeg`, `ffprobe` |
-| Output format | JSON |
+| Skill 结构 | Codex Skill + Markdown |
+| 运行时 | Python 3.10+ |
+| 字幕获取 | `youtube-transcript-api`、`yt-dlp` subtitles |
+| 媒体下载 | `yt-dlp` |
+| 音频转写 | `openai-whisper` |
+| 抽帧处理 | `ffmpeg`、`ffprobe` |
+| 输出格式 | JSON |
 
 ---
 
-## Current Implementation
+## 当前已实现
 
-- [x] Portable `SKILL.md` with a generic video-analysis workflow
-- [x] YouTube transcript helper
-- [x] Unified video pipeline CLI
-- [x] Caption-first text extraction
-- [x] Whisper fallback transcription
-- [x] Audio and video download modes
-- [x] Frame extraction mode
-- [x] Optional cookies file support
-- [x] Environment-variable and CLI-based output configuration
-- [x] Secret-free public repository packaging
+- [x] 通用、可迁移的 `SKILL.md`
+- [x] YouTube 字幕获取脚本
+- [x] 统一视频处理 CLI
+- [x] 字幕优先的文本提取流程
+- [x] Whisper 兜底转写
+- [x] 音频下载模式
+- [x] 视频下载模式
+- [x] 抽帧模式
+- [x] 可选 cookies 文件支持
+- [x] 基于 CLI 参数和环境变量的输出配置
+- [x] 面向公开仓库的脱敏打包
 
 ---
 
-## Quick Start
+## 快速开始
 
-### 1. Clone the repository
+### 1. 克隆仓库
 
 ```bash
 git clone https://github.com/AgentSmithClaw/video-pipeline-skill.git
 cd video-pipeline-skill
 ```
 
-### 2. Install dependencies
+### 2. 安装依赖
 
-Install the Python dependencies you need:
+安装基础 Python 依赖：
 
 ```bash
 pip install youtube-transcript-api yt-dlp
 ```
 
-Install system tools for media download and frame extraction:
+安装媒体下载和抽帧需要的系统工具：
 
 ```bash
 # macOS
@@ -130,73 +131,73 @@ sudo apt-get install -y ffmpeg
 winget install Gyan.FFmpeg
 ```
 
-For Whisper fallback transcription, install either `uv`:
+Whisper 兜底转写可以通过 `uv` 临时运行：
 
 ```bash
 pip install uv
 ```
 
-or install Whisper directly:
+也可以直接安装到当前 Python 环境：
 
 ```bash
 pip install openai-whisper
 ```
 
-### 3. Install as a Codex Skill
+### 3. 安装为 Codex Skill
 
-Copy the repository folder into your Codex skills directory.
+把仓库目录复制到 Codex skills 目录：
 
 ```bash
-# Windows PowerShell example
+# Windows PowerShell 示例
 Copy-Item -Recurse . "$env:USERPROFILE\.codex\skills\video-pipeline"
 
-# macOS / Linux example
+# macOS / Linux 示例
 cp -R . "$HOME/.codex/skills/video-pipeline"
 ```
 
-Restart Codex or refresh skills after copying.
+复制后重启 Codex，或刷新 skills。
 
 ---
 
-## Usage
+## 使用示例
 
-Fetch a YouTube transcript without downloading video:
+只获取 YouTube 字幕，不下载视频：
 
 ```bash
 python scripts/fetch_transcript.py "<URL_OR_VIDEO_ID>" --language en --timestamps
 ```
 
-Run text extraction with subtitle-first fallback logic:
+执行字幕优先的文本提取流程：
 
 ```bash
 python scripts/video_pipeline.py "<VIDEO_URL>" --mode text
 ```
 
-Download video to a chosen output folder:
+下载视频到指定输出目录：
 
 ```bash
 python scripts/video_pipeline.py "<VIDEO_URL>" --mode video --quality 720p --output-dir ./video-output
 ```
 
-Sample frames for visual analysis:
+为视觉分析抽帧：
 
 ```bash
 python scripts/video_pipeline.py "<VIDEO_URL>" --mode frames --fps 1/10 --output-dir ./video-output
 ```
 
-Run the full pipeline:
+运行完整流程：
 
 ```bash
 python scripts/video_pipeline.py "<VIDEO_URL>" --mode all --language auto --output-dir ./video-output
 ```
 
-Use cookies when a site requires authenticated access:
+当平台需要登录态时，传入本地 cookies 文件：
 
 ```bash
 python scripts/video_pipeline.py "<VIDEO_URL>" --mode text --cookies ./cookies.txt
 ```
 
-Use environment variables for repeatable output locations:
+用环境变量固定工作目录和输出目录：
 
 ```bash
 export VIDEO_PIPELINE_WORKDIR=/tmp/video-pipeline
@@ -205,11 +206,11 @@ export VIDEO_PIPELINE_OUTPUT_DIR=./video-output
 
 ---
 
-## Script Reference
+## 脚本说明
 
 ### `scripts/fetch_transcript.py`
 
-Fetches YouTube transcripts through `youtube-transcript-api`.
+通过 `youtube-transcript-api` 获取 YouTube 字幕。
 
 ```bash
 python scripts/fetch_transcript.py "<URL_OR_VIDEO_ID>" [--language en,zh-Hans] [--timestamps] [--text-only]
@@ -217,7 +218,7 @@ python scripts/fetch_transcript.py "<URL_OR_VIDEO_ID>" [--language en,zh-Hans] [
 
 ### `scripts/video_pipeline.py`
 
-Unified entry point for captions, Whisper transcription, downloads, and frame extraction.
+统一入口，负责字幕获取、Whisper 转写、音频下载、视频下载和抽帧。
 
 ```bash
 python scripts/video_pipeline.py "<VIDEO_URL>" \
@@ -232,21 +233,21 @@ python scripts/video_pipeline.py "<VIDEO_URL>" \
 
 ---
 
-## Privacy And Safety
+## 隐私与安全
 
-- Do not commit `.env`, cookies files, downloaded private videos, transcripts from private sources, or generated output folders.
-- Use `--cookies` only with a local cookies file that you control.
-- Use `--output-dir` or `VIDEO_PIPELINE_OUTPUT_DIR` for generated files.
-- Review generated transcripts before relying on them; auto-captions and Whisper output may contain mistakes.
-- Respect platform terms and copyright restrictions when downloading media.
+- 不要提交 `.env`、cookies 文件、私有视频下载产物、私有来源转写文本或生成输出目录。
+- `--cookies` 只应指向你本机可控的 cookies 文件。
+- 通过 `--output-dir` 或 `VIDEO_PIPELINE_OUTPUT_DIR` 管理生成文件位置。
+- 自动字幕和 Whisper 转写都可能有误，重要内容需要人工复核。
+- 下载媒体前，请遵守对应平台条款和版权限制。
 
 ---
 
-## Status
+## 项目状态
 
-This is a usable first public version of the skill. It is intentionally small: the core workflow lives in `SKILL.md`, while repeatable operations live in `scripts/`.
+当前版本已经可以作为公开可用的第一版 skill 仓库使用。仓库刻意保持小而清晰：核心工作流放在 `SKILL.md`，可重复执行的操作放在 `scripts/`。
 
-Future improvements can add richer frame-analysis adapters, transcript chunking helpers, and optional report templates without changing the current privacy-first packaging.
+后续可以继续补充更强的帧分析适配器、长转写分块处理、摘要报告模板和更多平台示例，但不改变当前的脱敏和可迁移设计。
 
 ---
 
